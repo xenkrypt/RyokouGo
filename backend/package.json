@@ -7,9 +7,19 @@
     "build": "tsc",
     "lint": "eslint .",
     "test": "vitest run",
-    "format": "prettier --write . --ignore-path ../.prettierignore"
+    "format": "prettier --write . --ignore-path ../.prettierignore",
+    "migrate": "tsx --env-file=../.env src/scripts/migrate.ts",
+    "ingest": "tsx --env-file=../.env src/scripts/ingest.ts",
+    "verify-data": "tsx --env-file=../.env src/scripts/verify-data.ts"
   },
   "dependencies": {
-    "@ryokougo/shared": "*"
+    "@ryokougo/shared": "*",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16"
   }
 }

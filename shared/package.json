@@ -10,5 +10,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "format": "prettier --write . --ignore-path ../.prettierignore"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
