@@ -1,0 +1,15 @@
+{
+  "name": "@ryokougo/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "format": "prettier --write . --ignore-path ../.prettierignore"
+  },
+  "dependencies": {
+    "@ryokougo/shared": "*"
+  }
+}
