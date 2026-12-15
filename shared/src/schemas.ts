@@ -58,6 +58,8 @@ export const tripRequestSchema = z
   .object({
     destinationSlug: z.string().min(1),
     days: z.number().int().min(1).max(5),
+    // Weekday of day 1, same numbering as OpeningHours (0 = Sunday).
+    startWeekday: z.number().int().min(0).max(6),
     startMinute: minuteSchema,
     endMinute: minuteSchema,
     interests: z.array(categorySchema),

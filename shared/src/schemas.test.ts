@@ -29,6 +29,7 @@ const validPlace = {
 const validRequest = {
   destinationSlug: 'tokyo',
   days: 3,
+  startWeekday: 1,
   startMinute: 540,
   endMinute: 1080,
   interests: ['museum', 'park'],
@@ -139,6 +140,22 @@ describe('tripRequestSchema', () => {
   it('rejects an end time that is not after the start time', () => {
     const request = { ...validRequest, startMinute: 600, endMinute: 600 };
     expect(tripRequestSchema.safeParse(request).success).toBe(false);
+  });
+
+  it('rejects a start weekday outside 0 to 6', () => {
+    expect(
+      tripRequestSchema.safeParse({ ...validRequest, startWeekday: 7 }).success,
+    ).toBe(false);
+    expect(
+      tripRequestSchema.safeParse({ ...validRequest, startWeekday: -1 })
+        .success,
+    ).toBe(false);
+  });
+
+  it('rejects a request without a start weekday', () => {
+    const { startWeekday, ...withoutWeekday } = validRequest;
+    expect(startWeekday).toBe(1);
+    expect(tripRequestSchema.safeParse(withoutWeekday).success).toBe(false);
   });
 
   it('rejects an unknown pace', () => {

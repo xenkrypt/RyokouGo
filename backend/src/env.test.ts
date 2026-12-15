@@ -12,6 +12,12 @@ describe('loadEnv', () => {
     expect(loadEnv(validEnv)).toEqual(validEnv);
   });
 
+  it('treats the routing API key as optional', () => {
+    const env = loadEnv({ ...validEnv, OPENROUTESERVICE_API_KEY: 'fake-key' });
+    expect(env.OPENROUTESERVICE_API_KEY).toBe('fake-key');
+    expect(loadEnv(validEnv).OPENROUTESERVICE_API_KEY).toBeUndefined();
+  });
+
   it('names the missing variable in the error', () => {
     expect(() => loadEnv({ REDIS_URL: validEnv.REDIS_URL })).toThrow(
       /DATABASE_URL/,

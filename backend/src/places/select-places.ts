@@ -1,3 +1,4 @@
+import { distanceKm } from '../travel/haversine.js';
 import type { FoundPlace } from './places-provider.js';
 
 // 6 categories x 40 gives at most 240 places per destination.
@@ -33,7 +34,8 @@ export function removeDuplicates(places: FoundPlace[]): {
     const isDuplicate = kept.some(
       (other) =>
         other.place.name.toLowerCase() === name &&
-        distanceInMeters(candidate, other) <= DUPLICATE_DISTANCE_METERS,
+        distanceKm(candidate.place, other.place) * 1000 <=
+          DUPLICATE_DISTANCE_METERS,
     );
     if (!isDuplicate) kept.push(candidate);
   }
@@ -54,20 +56,4 @@ export function capPerCategory(places: FoundPlace[]): {
     kept.push(item);
   }
   return { kept, removed: places.length - kept.length };
-}
-
-// Straight-line distance (haversine). Only used to spot duplicates.
-function distanceInMeters(a: FoundPlace, b: FoundPlace): number {
-  const earthRadius = 6371000;
-  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-
-  const latDiff = toRadians(b.place.lat - a.place.lat);
-  const lngDiff = toRadians(b.place.lng - a.place.lng);
-  const h =
-    Math.sin(latDiff / 2) ** 2 +
-    Math.cos(toRadians(a.place.lat)) *
-      Math.cos(toRadians(b.place.lat)) *
-      Math.sin(lngDiff / 2) ** 2;
-
-  return 2 * earthRadius * Math.asin(Math.sqrt(h));
 }

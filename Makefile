@@ -1,4 +1,4 @@
-.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data
+.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data solve-demo travel-check
 
 install:
 	npm install
@@ -35,3 +35,9 @@ data: db-up migrate ingest
 
 verify-data:
 	npm run verify-data -w backend
+
+solve-demo:
+	npm run solve-demo -w backend
+
+travel-check:
+	npm run travel-check -w backend
