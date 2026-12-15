@@ -9,7 +9,31 @@ const validEnv = {
 
 describe('loadEnv', () => {
   it('returns the values when they are valid', () => {
-    expect(loadEnv(validEnv)).toEqual(validEnv);
+    expect(loadEnv(validEnv)).toMatchObject(validEnv);
+  });
+
+  it('uses port 3000 and the local frontend when they are not set', () => {
+    const env = loadEnv(validEnv);
+    expect(env.PORT).toBe(3000);
+    expect(env.FRONTEND_ORIGIN).toBe('http://localhost:5173');
+    expect(env.RATE_LIMIT_MAX).toBeUndefined();
+  });
+
+  it('reads the port, frontend origin and rate limit from text', () => {
+    const env = loadEnv({
+      ...validEnv,
+      PORT: '4000',
+      FRONTEND_ORIGIN: 'https://app.example.com',
+      RATE_LIMIT_MAX: '500',
+    });
+    expect(env.PORT).toBe(4000);
+    expect(env.FRONTEND_ORIGIN).toBe('https://app.example.com');
+    expect(env.RATE_LIMIT_MAX).toBe(500);
+  });
+
+  it('rejects a port that is not a valid number', () => {
+    expect(() => loadEnv({ ...validEnv, PORT: 'abc' })).toThrow(/PORT/);
+    expect(() => loadEnv({ ...validEnv, PORT: '70000' })).toThrow(/PORT/);
   });
 
   it('treats the routing API key as optional', () => {

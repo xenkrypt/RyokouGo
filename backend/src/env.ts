@@ -5,6 +5,11 @@ export const envSchema = z.object({
   REDIS_URL: z.url(),
   // Without a key the travel times fall back to estimates.
   OPENROUTESERVICE_API_KEY: z.string().optional(),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // The one website allowed to call the API from a browser.
+  FRONTEND_ORIGIN: z.url().default('http://localhost:5173'),
+  // Replaces both request limits. For local load testing only.
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

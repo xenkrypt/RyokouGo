@@ -8,7 +8,7 @@ import {
 } from './schedule.js';
 import type { Context, Plan } from './types.js';
 
-type Insertion = {
+export type Insertion = {
   dayIndex: number;
   position: number;
   // Travel, waiting and visit time the place adds to the day. Never below 1.
@@ -29,7 +29,8 @@ function insertAt(plan: Plan, place: Place, insertion: Insertion): void {
 }
 
 // Every day and position where the place can go without breaking a rule.
-function feasibleInsertions(
+// The benchmark baselines use it too, so all methods share one feasibility check.
+export function feasibleInsertions(
   place: Place,
   plan: Plan,
   context: Context,
