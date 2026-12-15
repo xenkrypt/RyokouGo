@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeRequest } from './solver/test-fixtures.js';
-import { FRONTEND_ORIGIN, makeTestApp } from './routes/test-fixtures.js';
+import { buildApp } from './app.js';
+import {
+  FRONTEND_ORIGIN,
+  makeFakeDeps,
+  makeTestApp,
+} from './routes/test-fixtures.js';
 import type { Deps } from './deps.js';
 
 let closeApp: (() => Promise<unknown>) | undefined;
@@ -190,5 +195,49 @@ describe('CORS', () => {
     expect(other.headers['access-control-allow-origin']).not.toBe(
       'https://evil.example.com',
     );
+  });
+});
+
+describe('trusting a proxy', () => {
+  async function startWithTrustProxy(trustProxy: boolean) {
+    const app = await buildApp(makeFakeDeps().deps, {
+      frontendOrigin: FRONTEND_ORIGIN,
+      rateLimitMax: 1,
+      trustProxy,
+    });
+    closeApp = () => app.close();
+    return app;
+  }
+
+  const fromAddress = (
+    app: Awaited<ReturnType<typeof startWithTrustProxy>>,
+    address: string,
+  ) =>
+    app.inject({
+      method: 'GET',
+      url: '/destinations',
+      headers: { 'x-forwarded-for': address },
+    });
+
+  it('ignores X-Forwarded-For by default, so it cannot be used to skip the limit', async () => {
+    const app = await startWithTrustProxy(false);
+
+    const first = await fromAddress(app, '10.0.0.1');
+    const second = await fromAddress(app, '10.0.0.2');
+
+    expect(first.statusCode).toBe(200);
+    expect(second.statusCode).toBe(429);
+  });
+
+  it('counts each forwarded address separately when told to trust the proxy', async () => {
+    const app = await startWithTrustProxy(true);
+
+    const first = await fromAddress(app, '10.0.0.1');
+    const other = await fromAddress(app, '10.0.0.2');
+    const again = await fromAddress(app, '10.0.0.1');
+
+    expect(first.statusCode).toBe(200);
+    expect(other.statusCode).toBe(200);
+    expect(again.statusCode).toBe(429);
   });
 });

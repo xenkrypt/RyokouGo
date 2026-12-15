@@ -14,6 +14,7 @@ import type { Deps } from '../deps.js';
 import { readInput, sendError } from '../errors.js';
 import { chooseCandidates } from '../solver/score.js';
 import { validateItinerary } from '../solver/validate.js';
+import { findUnknownPlaceIds } from './place-ids.js';
 
 type LockedStop = TripRequest['lockedStops'][number];
 
@@ -30,12 +31,7 @@ async function solveTrip(
     return null;
   }
 
-  const knownIds = new Set(places.map((place) => place.id));
-  const askedIds = [
-    ...request.mustSee,
-    ...request.lockedStops.map((stop) => stop.placeId),
-  ];
-  const unknownIds = askedIds.filter((id) => !knownIds.has(id));
+  const unknownIds = findUnknownPlaceIds(request, places);
   if (unknownIds.length > 0) {
     sendError(
       reply,

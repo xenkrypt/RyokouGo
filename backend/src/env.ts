@@ -10,6 +10,9 @@ export const envSchema = z.object({
   FRONTEND_ORIGIN: z.url().default('http://localhost:5173'),
   // Replaces both request limits. For local load testing only.
   RATE_LIMIT_MAX: z.coerce.number().int().positive().optional(),
+  // Set to true only behind a proxy you control, so the client IP is read from
+  // X-Forwarded-For. Otherwise anyone could fake it and skip the rate limit.
+  TRUST_PROXY: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;

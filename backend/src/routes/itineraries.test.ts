@@ -104,6 +104,83 @@ describe('POST /itineraries and GET /itineraries/:id', () => {
     expect(store.saved).toEqual([]);
   });
 
+  it('saves a plan that lists a dropped must-see place', async () => {
+    const { app, store } = await startApp();
+    // A one hour window holds one 60 minute visit, so the second must-see is dropped.
+    const request = makeRequest({ endMinute: 600, mustSee: ['p1', 'p2'] });
+    const solved = await app.inject({
+      method: 'POST',
+      url: '/solve',
+      payload: request,
+    });
+    const itinerary = solveResponseSchema.parse(solved.json()).itinerary;
+    expect(itinerary.dropped).toHaveLength(1);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/itineraries',
+      payload: { request, itinerary },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(store.saved).toHaveLength(1);
+  });
+
+  it('refuses a plan whose dropped list holds anything but requested places with short reasons', async () => {
+    const { app, store } = await startApp();
+    const request = makeRequest({ endMinute: 600, mustSee: ['p1', 'p2'] });
+    const solved = await app.inject({
+      method: 'POST',
+      url: '/solve',
+      payload: request,
+    });
+    const good = solveResponseSchema.parse(solved.json()).itinerary;
+    const droppedId = good.dropped[0].placeId;
+
+    const notRequested: Itinerary = structuredClone(good);
+    notRequested.dropped = [{ placeId: 'p5', reason: 'closed' }];
+
+    const longReason: Itinerary = structuredClone(good);
+    longReason.dropped = [{ placeId: droppedId, reason: 'x'.repeat(101) }];
+
+    const listedTwice: Itinerary = structuredClone(good);
+    listedTwice.dropped = [
+      { placeId: droppedId, reason: 'closed' },
+      { placeId: droppedId, reason: 'closed' },
+    ];
+
+    for (const itinerary of [notRequested, longReason, listedTwice]) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/itineraries',
+        payload: { request, itinerary },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().error.code).toBe('invalid_itinerary');
+    }
+    expect(store.saved).toEqual([]);
+  });
+
+  it('refuses a request that names places outside the destination', async () => {
+    const { app, store } = await startApp();
+    const itinerary = await solvedPlan(app);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/itineraries',
+      payload: {
+        request: makeRequest({ mustSee: ['x'.repeat(5000)] }),
+        itinerary,
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe('unknown_place');
+    expect(response.body.length).toBeLessThan(500);
+    expect(store.saved).toEqual([]);
+  });
+
   it('answers 404 when the destination is unknown', async () => {
     const { app, store } = await startApp();
     const itinerary = await solvedPlan(app);

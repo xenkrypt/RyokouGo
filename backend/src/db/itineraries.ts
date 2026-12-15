@@ -11,6 +11,24 @@ type ItineraryRow = {
   created_at: Date;
 };
 
+// There is no login and no way to delete a plan, so old ones expire and the
+// table has a size limit. Whoever opens an expired link gets a 404.
+const KEEP_DAYS = 90;
+const KEEP_AT_MOST = 5000;
+
+async function deleteOldItineraries(): Promise<void> {
+  await query(
+    `DELETE FROM itineraries
+     WHERE created_at < now() - make_interval(days => $1)
+        OR id IN (
+          SELECT id FROM itineraries
+          ORDER BY created_at DESC
+          OFFSET $2
+        )`,
+    [KEEP_DAYS, KEEP_AT_MOST],
+  );
+}
+
 export async function saveItinerary(record: NewItinerary): Promise<string> {
   const rows = await query<{ id: string }>(
     `INSERT INTO itineraries (name, destination_slug, request, itinerary)
@@ -23,6 +41,8 @@ export async function saveItinerary(record: NewItinerary): Promise<string> {
       JSON.stringify(record.itinerary),
     ],
   );
+  // After the insert, so the new plan is the newest and is never deleted here.
+  await deleteOldItineraries();
   return rows[0].id;
 }
 

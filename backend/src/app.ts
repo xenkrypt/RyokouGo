@@ -15,6 +15,7 @@ export type AppSettings = {
   frontendOrigin: string;
   // Replaces both request limits. For local load testing.
   rateLimitMax?: number;
+  trustProxy?: boolean;
   logger?: boolean;
 };
 
@@ -33,6 +34,7 @@ export async function buildApp(
   const app = Fastify({
     logger: settings.logger ?? false,
     bodyLimit: BODY_LIMIT_BYTES,
+    trustProxy: settings.trustProxy ?? false,
   });
 
   app.setErrorHandler(handleError);

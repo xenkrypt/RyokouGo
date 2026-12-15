@@ -1,4 +1,4 @@
-.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data solve-demo travel-check dev start bench load-test
+.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data solve-demo travel-check dev dev-web start bench load-test
 
 install:
 	npm install
@@ -44,6 +44,10 @@ travel-check:
 
 dev:
 	npm run dev -w backend
+
+# Run this and make dev in two terminals.
+dev-web:
+	npm run dev -w frontend
 
 # Runs the compiled server, so it builds first.
 start: build

@@ -31,6 +31,16 @@ describe('loadEnv', () => {
     expect(env.RATE_LIMIT_MAX).toBe(500);
   });
 
+  it('does not trust a proxy unless told to', () => {
+    expect(loadEnv(validEnv).TRUST_PROXY).toBe(false);
+    expect(loadEnv({ ...validEnv, TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(
+      true,
+    );
+    expect(() => loadEnv({ ...validEnv, TRUST_PROXY: 'maybe' })).toThrow(
+      /TRUST_PROXY/,
+    );
+  });
+
   it('rejects a port that is not a valid number', () => {
     expect(() => loadEnv({ ...validEnv, PORT: 'abc' })).toThrow(/PORT/);
     expect(() => loadEnv({ ...validEnv, PORT: '70000' })).toThrow(/PORT/);

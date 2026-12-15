@@ -19,6 +19,7 @@ const travel = new TravelProvider({
 const app = await buildApp(createRealDeps(travel), {
   frontendOrigin: env.FRONTEND_ORIGIN,
   rateLimitMax: env.RATE_LIMIT_MAX,
+  trustProxy: env.TRUST_PROXY,
   logger: true,
 });
 
