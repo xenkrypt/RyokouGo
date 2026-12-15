@@ -12,7 +12,7 @@
 ![Zod](https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-427%20tests-6E9F18?logo=vitest&logoColor=white)
 
-[Live demo](#live-demo) · [How the solver works](#how-the-solver-works) · [Architecture](#architecture) · [Benchmark](#benchmark) · [API](#api-overview) · [Run it locally](#running-locally)
+[Live demo](https://ryokougo.vercel.app) · [How the solver works](#how-the-solver-works) · [Architecture](#architecture) · [Benchmark](#benchmark) · [API](#api-overview) · [Run it locally](#running-locally)
 
 </div>
 
@@ -38,7 +38,9 @@
 
 ## Live demo
 
-Link to be added after the first deploy (see [Deployment](#deployment)).
+**<https://ryokougo.vercel.app>**
+
+The API runs on Render's free plan and sleeps when idle, so the first request after a pause can take up to a minute. See [Deployment](#deployment) for how it is hosted.
 
 ## At a glance
 
@@ -329,7 +331,7 @@ flowchart LR
   R -->|"DATABASE_URL, pooled"| N[("Neon Postgres")]
 ```
 
-**Current setup (Render, Vercel and Neon).** The database runs on Neon. The API and frontend config is in the repo and has not been deployed yet.
+**Current setup (Render, Vercel and Neon).** This is what the live demo runs on. The frontend is at <https://ryokougo.vercel.app> and the API at <https://ryokougo-api.onrender.com>.
 
 | Part     | Where                             | Config                                                                                                             |
 | -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
