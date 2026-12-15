@@ -81,6 +81,8 @@ export function makeFakeDeps(overrides: Partial<Deps> = {}): {
       source: 'estimate',
     }),
     solve,
+    // A fixed answer, so route tests never reach a model or a network.
+    parsePrompt: async () => ({ constraints: { days: 2 }, source: 'regex' }),
     ...overrides,
   };
   return { deps, store };

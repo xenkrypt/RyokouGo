@@ -1,8 +1,103 @@
 @import 'tailwindcss';
 
+/* The app is dark only. These names are used as bg-surface, text-ink and so on. */
+@theme {
+  --color-page: #0b1020;
+  --color-surface: #131b30;
+  --color-raised: #1f2a46;
+  --color-line: #2c3a5c;
+  --color-ink: #e6ebf5;
+  --color-muted: #9fb0cf;
+
+  --animate-fade-up: fade-up 300ms ease-out backwards;
+  --animate-slide-down: slide-down 250ms ease-out backwards;
+
+  /* The individual translate property is used on purpose: dnd-kit sets the
+     transform property on cards while they are dragged, and the two do not clash. */
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+}
+
+:root {
+  /* Makes the native time inputs, selects and scrollbars dark too. */
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+button,
+input,
+select,
+textarea {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease,
+    transform 150ms ease,
+    translate 150ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid #1d4ed8;
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #60a5fa;
   outline-offset: 2px;
+}
+
+/* OpenFreeMap has no dark style, so the drawn map is inverted here. Markers and
+   controls are normal page elements, so only the canvas is changed. */
+.maplibregl-canvas {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+body .maplibregl-ctrl-group {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: none;
+}
+
+body .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-line);
+}
+
+body .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+body .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: rgb(19 27 48 / 0.8);
+  color: var(--color-muted);
+}
+
+body .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,6 +1,7 @@
 import {
   APP_NAME,
   type DestinationSummary,
+  type ParsePromptResponse,
   type TripRequest,
 } from '@ryokougo/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -10,9 +11,11 @@ import {
   reoptimize,
   saveItinerary,
   solve,
+  watchSlowRequests,
 } from './api';
 import Board from './components/Board';
 import MapView, { type MapStop } from './components/MapView';
+import PromptBox from './components/PromptBox';
 import SavedTrips from './components/SavedTrips';
 import Sidebar, { type BusyAction } from './components/Sidebar';
 import {
@@ -31,6 +34,7 @@ import {
   type SavedTripEntry,
 } from './lib/savedTrips';
 import {
+  applyConstraints,
   defaultForm,
   formFromRequest,
   formToRequest,
@@ -62,10 +66,16 @@ export default function App() {
   const [fitKey, setFitKey] = useState(0);
   const [tab, setTab] = useState<'board' | 'map'>('board');
   const [settingsOpen, setSettingsOpen] = useState(true);
+  const [slowRequests, setSlowRequests] = useState(0);
 
   const placesBySlug = usePlaces(
     [form.destinationSlug, trip?.request.destinationSlug ?? ''],
     setError,
+  );
+
+  useEffect(
+    () => watchSlowRequests((change) => setSlowRequests((n) => n + change)),
+    [],
   );
 
   useEffect(() => {
@@ -213,6 +223,13 @@ export default function App() {
     });
   }
 
+  function handleFound(response: ParsePromptResponse) {
+    const slugs = destinations.map((item) => item.slug);
+    setForm((current) =>
+      applyConstraints(current, response.constraints, slugs),
+    );
+  }
+
   const handleMove = useCallback(
     (placeId: string, dayIndex: number, index: number) =>
       setTrip((current) =>
@@ -238,21 +255,19 @@ export default function App() {
 
   const tabClass = (name: 'board' | 'map') =>
     `flex-1 px-3 py-2 text-sm font-medium ${
-      tab === name
-        ? 'border-b-2 border-blue-700 text-blue-800'
-        : 'text-slate-600'
+      tab === name ? 'border-b-2 border-blue-400 text-blue-400' : 'text-muted'
     }`;
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-50 text-slate-900">
-      <header className="flex items-center justify-between border-b border-slate-300 bg-white px-4 py-2">
+    <div className="flex h-dvh flex-col bg-page text-ink">
+      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2">
         <h1 className="text-lg font-semibold">{APP_NAME}</h1>
         <button
           type="button"
           aria-expanded={settingsOpen}
           aria-controls="trip-settings"
           onClick={() => setSettingsOpen((open) => !open)}
-          className="rounded border border-slate-300 px-3 py-1 text-sm lg:hidden"
+          className="rounded border border-line px-3 py-1 text-sm lg:hidden"
         >
           {settingsOpen ? 'Hide trip settings' : 'Show trip settings'}
         </button>
@@ -261,15 +276,23 @@ export default function App() {
       {error && (
         <p
           role="alert"
-          className="border-b border-red-300 bg-red-50 px-4 py-2 text-sm text-red-900"
+          className="border-b border-red-800 bg-red-950 px-4 py-2 text-sm animate-slide-down text-red-200"
         >
           {error}
+        </p>
+      )}
+      {slowRequests > 0 && (
+        <p
+          role="status"
+          className="border-b border-amber-700 bg-amber-950 px-4 py-2 text-sm animate-slide-down text-amber-100"
+        >
+          The server may be waking up. The first request can take a few seconds.
         </p>
       )}
       {message && (
         <p
           role="status"
-          className="border-b border-green-300 bg-green-50 px-4 py-2 text-sm text-green-900"
+          className="border-b border-green-700 bg-green-950 px-4 py-2 text-sm animate-slide-down text-green-200"
         >
           {message}
         </p>
@@ -280,8 +303,9 @@ export default function App() {
           id="trip-settings"
           className={`${
             settingsOpen ? 'block' : 'hidden'
-          } max-h-[60vh] shrink-0 space-y-6 overflow-y-auto border-b border-slate-300 bg-white p-4 lg:block lg:max-h-none lg:w-80 lg:border-r lg:border-b-0`}
+          } max-h-[60vh] shrink-0 space-y-6 overflow-y-auto border-b border-line bg-surface p-4 lg:block lg:max-h-none lg:w-80 lg:border-r lg:border-b-0`}
         >
+          <PromptBox disabled={busy !== null} onFound={handleFound} />
           <Sidebar
             form={form}
             onFormChange={setForm}
@@ -308,7 +332,7 @@ export default function App() {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             role="tablist"
-            className="flex border-b border-slate-300 bg-white lg:hidden"
+            className="flex border-b border-line bg-surface lg:hidden"
           >
             <button
               type="button"
@@ -348,7 +372,7 @@ export default function App() {
                   onToggleLock={handleToggleLock}
                 />
               ) : (
-                <p className="p-6 text-sm text-slate-600">
+                <p className="p-6 text-sm text-muted">
                   No plan yet. Set your constraints and select Plan trip.
                 </p>
               )}
@@ -358,7 +382,7 @@ export default function App() {
               aria-label="Map"
               className={`${
                 tab === 'map' ? 'block' : 'hidden'
-              } relative min-h-80 min-w-0 flex-[2] border-slate-300 lg:block lg:border-l`}
+              } relative min-h-80 min-w-0 flex-[2] border-line lg:block lg:border-l`}
             >
               <MapView
                 stops={mapStops}

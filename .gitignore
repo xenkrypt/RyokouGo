@@ -9,3 +9,6 @@ coverage
 
 # raw Overpass responses saved during development
 backend/.cache/
+
+# Lambda bundle and zip
+backend/lambda-dist/

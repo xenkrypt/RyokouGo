@@ -16,9 +16,11 @@
     "dev": "tsx watch --env-file=../.env src/server.ts",
     "start": "node --env-file=../.env dist/server.js",
     "bench": "tsx --env-file=../.env bench/benchmark.ts",
-    "load-test": "tsx --env-file=../.env bench/load-test.ts"
+    "load-test": "tsx --env-file=../.env bench/load-test.ts",
+    "lambda-build": "tsx scripts/build-lambda.ts"
   },
   "dependencies": {
+    "@fastify/aws-lambda": "^6.4.2",
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.0",
     "@ryokougo/shared": "*",
@@ -28,10 +30,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@aws-sdk/client-ssm": "^3.1190.0",
     "@types/autocannon": "^7.12.7",
+    "@types/aws-lambda": "^8.10.165",
     "@types/node": "^20.19.43",
     "@types/pg": "^8.23.1",
     "autocannon": "^9.0.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
     "tsx": "^4.23.16"
   }
 }

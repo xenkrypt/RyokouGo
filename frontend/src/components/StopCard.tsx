@@ -43,14 +43,15 @@ export default function StopCard({
     transform: CSS.Transform.toString(transform),
     transition,
     zIndex: isDragging ? 20 : undefined,
+    animationDelay: `${Math.min(order, 8) * 40}ms`,
   };
 
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={`relative rounded border bg-white p-2 text-sm shadow-sm ${
-        selected ? 'border-blue-700 ring-2 ring-blue-700' : 'border-slate-300'
+      className={`relative animate-fade-up rounded border bg-surface p-2 text-sm shadow-sm ${
+        selected ? 'border-blue-400 ring-2 ring-blue-400' : 'border-line'
       } ${isDragging ? 'opacity-70' : ''}`}
     >
       <div className="flex items-start gap-2">
@@ -68,7 +69,7 @@ export default function StopCard({
         >
           <span className="block font-medium">{name}</span>
           {place?.nameJa && (
-            <span className="block text-xs text-slate-600">{place.nameJa}</span>
+            <span className="block text-xs text-muted">{place.nameJa}</span>
           )}
         </button>
         <button
@@ -77,7 +78,7 @@ export default function StopCard({
           {...listeners}
           type="button"
           aria-label={`Move ${name}`}
-          className="shrink-0 cursor-grab rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-100"
+          className="shrink-0 cursor-grab rounded border border-line px-2 py-0.5 text-xs text-ink hover:bg-raised"
         >
           Move
         </button>
@@ -94,14 +95,14 @@ export default function StopCard({
         </p>
         {/* The minutes belong to the old order, so they are hidden until re-optimize. */}
         {order > 1 && !stale && (
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted">
             {stop.travelMinutesFromPrevious} min travel
           </p>
         )}
       </div>
 
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-xs text-slate-600">
+        <span className="text-xs text-muted">
           {place ? CATEGORY_LABELS[place.category] : ''}
         </span>
         <button
@@ -111,8 +112,8 @@ export default function StopCard({
           aria-label={`Lock ${name}`}
           className={`rounded border px-2 py-0.5 text-xs ${
             stop.locked
-              ? 'border-slate-800 bg-slate-800 text-white'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+              ? 'border-blue-500 bg-blue-600 text-white'
+              : 'border-line bg-surface text-ink hover:bg-raised'
           }`}
         >
           {stop.locked ? 'Locked' : 'Lock'}

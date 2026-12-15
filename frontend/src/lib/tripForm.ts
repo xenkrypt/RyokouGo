@@ -1,4 +1,9 @@
-import type { Category, Pace, TripRequest } from '@ryokougo/shared';
+import type {
+  Category,
+  Pace,
+  ParsedConstraints,
+  TripRequest,
+} from '@ryokougo/shared';
 import { formatMinutes, parseTime } from './time';
 
 export const MAX_MUST_SEE = 10;
@@ -96,4 +101,39 @@ export function formFromRequest(request: TripRequest): TripForm {
         : String(request.budgetPerDayJpy),
     mustSee: request.mustSee,
   };
+}
+
+// Puts the values found in a trip description into the form. Fields that were
+// not found stay as they are. A destination this app does not know is ignored.
+export function applyConstraints(
+  form: TripForm,
+  found: ParsedConstraints,
+  knownDestinations: string[],
+): TripForm {
+  const next = { ...form };
+
+  const slug = found.destinationSlug;
+  if (
+    slug &&
+    slug !== form.destinationSlug &&
+    knownDestinations.includes(slug)
+  ) {
+    next.destinationSlug = slug;
+    // Must-see places belong to one destination.
+    next.mustSee = [];
+  }
+  if (found.days !== undefined) next.days = found.days;
+  if (found.interests) next.interests = found.interests;
+  if (found.pace) next.pace = found.pace;
+  if (found.budgetPerDayJpy !== undefined) {
+    next.budget = String(found.budgetPerDayJpy);
+  }
+  // A time input cannot show 24:00, so a day ending at midnight is not filled in.
+  if (found.startMinute !== undefined && found.startMinute < 1440) {
+    next.startTime = formatMinutes(found.startMinute);
+  }
+  if (found.endMinute !== undefined && found.endMinute < 1440) {
+    next.endTime = formatMinutes(found.endMinute);
+  }
+  return next;
 }

@@ -44,7 +44,7 @@ export default function MustSeePicker({
           {selectedIds.map((id) => (
             <li
               key={id}
-              className="flex items-center gap-1 rounded-full border border-slate-300 bg-white py-0.5 pr-1 pl-2 text-xs"
+              className="flex items-center gap-1 rounded-full border border-line bg-surface py-0.5 pr-1 pl-2 text-xs"
             >
               {nameOf(id)}
               <button
@@ -53,7 +53,7 @@ export default function MustSeePicker({
                 onClick={() =>
                   onChange(selectedIds.filter((item) => item !== id))
                 }
-                className="rounded-full px-1.5 text-slate-700 hover:bg-slate-200"
+                className="rounded-full px-1.5 text-ink hover:bg-raised"
               >
                 x
               </button>
@@ -70,17 +70,17 @@ export default function MustSeePicker({
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm"
+        className="w-full rounded border border-line bg-surface px-2 py-1.5 text-sm"
       />
       {isFull && (
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted">
           You chose {MAX_MUST_SEE} places. Remove one to add another.
         </p>
       )}
 
-      <ul className="max-h-48 overflow-y-auto rounded border border-slate-200 bg-white">
+      <ul className="max-h-48 overflow-y-auto rounded border border-line bg-surface">
         {results.length === 0 && (
-          <li className="px-2 py-1.5 text-sm text-slate-600">
+          <li className="px-2 py-1.5 text-sm text-muted">
             {places.length === 0 ? 'Loading places...' : 'No places match.'}
           </li>
         )}
@@ -90,10 +90,10 @@ export default function MustSeePicker({
               type="button"
               disabled={isFull}
               onClick={() => onChange([...selectedIds, place.id])}
-              className="flex w-full flex-col px-2 py-1.5 text-left text-sm hover:bg-slate-100 disabled:opacity-50"
+              className="flex w-full flex-col px-2 py-1.5 text-left text-sm hover:bg-raised disabled:opacity-50"
             >
               <span>{place.name}</span>
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-muted">
                 {CATEGORY_LABELS[place.category]}
                 {place.nameJa ? `, ${place.nameJa}` : ''}
               </span>

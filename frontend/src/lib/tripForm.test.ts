@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyConstraints,
   defaultForm,
   formFromRequest,
   formToRequest,
@@ -110,5 +111,75 @@ describe('formFromRequest', () => {
       startWeekday: 4,
     });
     expect(formFromRequest(formToRequest(form))).toEqual(form);
+  });
+});
+
+describe('applyConstraints', () => {
+  const known = ['kyoto', 'tokyo'];
+
+  it('changes nothing when nothing was found', () => {
+    expect(applyConstraints(makeForm(), {}, known)).toEqual(makeForm());
+  });
+
+  it('fills the fields that were found and keeps the others', () => {
+    const form = makeForm({ budget: '9000', startWeekday: 3 });
+
+    const result = applyConstraints(
+      form,
+      {
+        days: 4,
+        interests: ['food'],
+        pace: 'relaxed',
+        startMinute: 570,
+        endMinute: 1020,
+      },
+      known,
+    );
+
+    expect(result).toEqual({
+      ...form,
+      days: 4,
+      interests: ['food'],
+      pace: 'relaxed',
+      startTime: '09:30',
+      endTime: '17:00',
+    });
+  });
+
+  it('writes the budget as text', () => {
+    expect(
+      applyConstraints(makeForm(), { budgetPerDayJpy: 15000 }, known).budget,
+    ).toBe('15000');
+  });
+
+  it('switches the destination and clears the must-see places', () => {
+    const form = makeForm({ mustSee: ['a', 'b'] });
+
+    const result = applyConstraints(form, { destinationSlug: 'tokyo' }, known);
+
+    expect(result.destinationSlug).toBe('tokyo');
+    expect(result.mustSee).toEqual([]);
+  });
+
+  it('keeps the must-see places when the destination is the same', () => {
+    const form = makeForm({ mustSee: ['a'] });
+
+    const result = applyConstraints(form, { destinationSlug: 'kyoto' }, known);
+
+    expect(result.mustSee).toEqual(['a']);
+  });
+
+  it('ignores a destination the app has not loaded', () => {
+    const result = applyConstraints(makeForm(), { destinationSlug: 'tokyo' }, [
+      'kyoto',
+    ]);
+
+    expect(result.destinationSlug).toBe('kyoto');
+  });
+
+  it('does not fill a time of 24:00 because the time input cannot show it', () => {
+    const result = applyConstraints(makeForm(), { endMinute: 1440 }, known);
+
+    expect(result.endTime).toBe('18:00');
   });
 });

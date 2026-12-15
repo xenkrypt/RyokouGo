@@ -9,6 +9,7 @@ import { handleError, sendError } from './errors.js';
 import { registerDestinationRoutes } from './routes/destinations.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerItineraryRoutes } from './routes/itineraries.js';
+import { registerParsePromptRoute } from './routes/parse-prompt.js';
 import { registerSolveRoutes } from './routes/solve.js';
 
 export type AppSettings = {
@@ -22,6 +23,8 @@ export type AppSettings = {
 // Requests per minute for each IP address.
 const LIMIT_PER_ROUTE = 60;
 const LIMIT_PER_HEAVY_ROUTE = 20;
+// Every call may cost money at a language model provider.
+const LIMIT_PER_PARSE_ROUTE = 5;
 
 const BODY_LIMIT_BYTES = 100 * 1024;
 
@@ -59,10 +62,20 @@ export async function buildApp(
     },
   };
 
+  const parseRoute: RouteShorthandOptions = {
+    config: {
+      rateLimit: {
+        max: settings.rateLimitMax ?? LIMIT_PER_PARSE_ROUTE,
+        timeWindow: '1 minute',
+      },
+    },
+  };
+
   registerHealthRoutes(app);
   registerDestinationRoutes(app, deps);
   registerSolveRoutes(app, deps, heavyRoute);
   registerItineraryRoutes(app, deps, heavyRoute);
+  registerParsePromptRoute(app, deps, parseRoute);
 
   return app;
 }

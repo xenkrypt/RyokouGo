@@ -9,7 +9,7 @@ export const categorySchema = z.enum([
   'landmark',
 ]);
 
-const minuteSchema = z.number().int().min(0).max(1440);
+export const minuteSchema = z.number().int().min(0).max(1440);
 
 const timeRangeSchema = z.object({
   open: minuteSchema,

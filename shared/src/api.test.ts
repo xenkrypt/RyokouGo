@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   itineraryIdParamsSchema,
+  parsedConstraintsSchema,
+  parsePromptRequestSchema,
+  parsePromptResponseSchema,
   placesQuerySchema,
   reoptimizeRequestSchema,
   saveItineraryRequestSchema,
@@ -81,5 +84,75 @@ describe('itineraryIdParamsSchema', () => {
     expect(itineraryIdParamsSchema.safeParse({ id: 'abc' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('parsePromptRequestSchema', () => {
+  it('accepts 1 to 500 characters and trims the text', () => {
+    expect(parsePromptRequestSchema.parse({ text: '  3 days  ' }).text).toBe(
+      '3 days',
+    );
+    expect(
+      parsePromptRequestSchema.safeParse({ text: 'a'.repeat(500) }).success,
+    ).toBe(true);
+  });
+
+  it('rejects empty, blank and too long text', () => {
+    expect(parsePromptRequestSchema.safeParse({ text: '' }).success).toBe(
+      false,
+    );
+    expect(parsePromptRequestSchema.safeParse({ text: '   ' }).success).toBe(
+      false,
+    );
+    expect(
+      parsePromptRequestSchema.safeParse({ text: 'a'.repeat(501) }).success,
+    ).toBe(false);
+    expect(parsePromptRequestSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe('parsedConstraintsSchema', () => {
+  it('accepts an empty object and a full one', () => {
+    expect(parsedConstraintsSchema.safeParse({}).success).toBe(true);
+    expect(
+      parsedConstraintsSchema.safeParse({
+        destinationSlug: 'kyoto',
+        days: 3,
+        interests: ['museum'],
+        pace: 'relaxed',
+        budgetPerDayJpy: 15000,
+        startMinute: 540,
+        endMinute: 1080,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('rejects values outside the allowed range', () => {
+    expect(parsedConstraintsSchema.safeParse({ days: 6 }).success).toBe(false);
+    expect(parsedConstraintsSchema.safeParse({ days: 2.5 }).success).toBe(
+      false,
+    );
+    expect(parsedConstraintsSchema.safeParse({ interests: [] }).success).toBe(
+      false,
+    );
+    expect(
+      parsedConstraintsSchema.safeParse({ destinationSlug: 'osaka' }).success,
+    ).toBe(false);
+    expect(
+      parsedConstraintsSchema.safeParse({ budgetPerDayJpy: -1 }).success,
+    ).toBe(false);
+  });
+});
+
+describe('parsePromptResponseSchema', () => {
+  it('needs a known source', () => {
+    expect(
+      parsePromptResponseSchema.safeParse({ constraints: {}, source: 'regex' })
+        .success,
+    ).toBe(true);
+    expect(
+      parsePromptResponseSchema.safeParse({ constraints: {}, source: 'x' })
+        .success,
+    ).toBe(false);
   });
 });

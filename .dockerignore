@@ -1,0 +1,18 @@
+.git
+.github
+.env
+.env.*
+node_modules
+**/node_modules
+**/dist
+**/lambda-dist
+**/coverage
+backend/.cache
+backend/bench/results.md
+docs
+.claude
+CLAUDE.md
+
+# Only the frontend package file is needed, to keep the lockfile valid.
+frontend/*
+!frontend/package.json

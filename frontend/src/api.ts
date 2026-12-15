@@ -1,11 +1,13 @@
 import {
   destinationsResponseSchema,
   errorResponseSchema,
+  parsePromptResponseSchema,
   placesResponseSchema,
   saveItineraryResponseSchema,
   savedItinerarySchema,
   solveResponseSchema,
   type DestinationSummary,
+  type ParsePromptResponse,
   type Place,
   type ReoptimizeRequest,
   type SaveItineraryRequest,
@@ -46,11 +48,37 @@ async function messageFromErrorResponse(response: Response): Promise<string> {
   return `The server answered with status ${response.status}.`;
 }
 
+// A free server may need a few seconds to wake up, so the app is told about
+// requests that take longer than this and can say why it is waiting.
+const SLOW_AFTER_MS = 3000;
+
+let slowListener: ((change: 1 | -1) => void) | null = null;
+
+// The listener gets 1 when a request turns slow and -1 when that request ends.
+// Returns a function that stops the listening.
+export function watchSlowRequests(
+  listener: (change: 1 | -1) => void,
+): () => void {
+  slowListener = listener;
+  return () => {
+    slowListener = null;
+  };
+}
+
 async function fetchApi(path: string, init?: RequestInit): Promise<Response> {
+  let isSlow = false;
+  const timer = setTimeout(() => {
+    isSlow = true;
+    slowListener?.(1);
+  }, SLOW_AFTER_MS);
+
   try {
     return await fetch(`${API_URL}${path}`, init);
   } catch {
     throw new Error(UNREACHABLE_MESSAGE);
+  } finally {
+    clearTimeout(timer);
+    if (isSlow) slowListener?.(-1);
   }
 }
 
@@ -92,6 +120,11 @@ export async function getPlaces(destination: string): Promise<Place[]> {
   const query = new URLSearchParams({ destination });
   const response = await send(`/places?${query}`);
   return (await readJson(response, placesResponseSchema)).places;
+}
+
+export async function parsePrompt(text: string): Promise<ParsePromptResponse> {
+  const response = await send('/parse-prompt', postJson({ text }));
+  return readJson(response, parsePromptResponseSchema);
 }
 
 export async function solve(request: TripRequest): Promise<SolveResponse> {

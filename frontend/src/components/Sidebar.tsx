@@ -29,11 +29,11 @@ type Props = {
 };
 
 const inputClass =
-  'w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm';
+  'w-full rounded border border-line bg-surface px-2 py-1.5 text-sm';
 const primaryButton =
-  'w-full rounded bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50';
+  'w-full rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:-translate-y-px hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30 disabled:opacity-50';
 const secondaryButton =
-  'w-full rounded border border-slate-400 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-50';
+  'w-full rounded border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-raised disabled:opacity-50';
 
 export default function Sidebar({
   form,
@@ -182,7 +182,7 @@ export default function Sidebar({
             </label>
           ))}
         </div>
-        <p className="mt-1 text-xs text-slate-600">
+        <p className="mt-1 text-xs text-muted">
           With none selected, every category counts.
         </p>
       </fieldset>
@@ -234,7 +234,7 @@ export default function Sidebar({
       {problems.length > 0 && (
         <ul
           aria-live="polite"
-          className="space-y-1 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900"
+          className="space-y-1 rounded border border-red-800 bg-red-950 p-2 text-sm text-red-200"
         >
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
@@ -281,7 +281,7 @@ export default function Sidebar({
           {busy === 'save' ? 'Saving...' : 'Save trip'}
         </button>
         {hasPlan && !canSave && (
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted">
             Re-optimize before saving, so the saved times are correct.
           </p>
         )}

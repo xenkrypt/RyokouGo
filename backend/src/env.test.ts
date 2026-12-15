@@ -64,3 +64,54 @@ describe('loadEnv', () => {
     );
   });
 });
+
+describe('loadEnv without Redis', () => {
+  it('starts when REDIS_URL is not set or empty', () => {
+    const databaseOnly = { DATABASE_URL: validEnv.DATABASE_URL };
+    expect(loadEnv(databaseOnly).REDIS_URL).toBeUndefined();
+    expect(loadEnv({ ...databaseOnly, REDIS_URL: '' }).REDIS_URL).toBe('');
+  });
+});
+
+describe('loadEnv for the prompt parser', () => {
+  it('uses no providers and a cap of 200 by default', () => {
+    const env = loadEnv(validEnv);
+    expect(env.LLM_PROVIDERS).toEqual([]);
+    expect(env.LLM_DAILY_CAP).toBe(200);
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+  });
+
+  it('reads the provider list in order and ignores spaces', () => {
+    const env = loadEnv({ ...validEnv, LLM_PROVIDERS: ' groq , gemini ' });
+    expect(env.LLM_PROVIDERS).toEqual(['groq', 'gemini']);
+  });
+
+  it('rejects a provider name that does not exist', () => {
+    expect(() => loadEnv({ ...validEnv, LLM_PROVIDERS: 'gemini,gpt' })).toThrow(
+      /LLM_PROVIDERS/,
+    );
+  });
+
+  it('reads the daily cap and rejects a negative one', () => {
+    expect(loadEnv({ ...validEnv, LLM_DAILY_CAP: '10' }).LLM_DAILY_CAP).toBe(
+      10,
+    );
+    expect(() => loadEnv({ ...validEnv, LLM_DAILY_CAP: '-1' })).toThrow(
+      /LLM_DAILY_CAP/,
+    );
+  });
+});
+
+describe('loadEnv for hosting', () => {
+  it('listens on this machine only and opens up to 10 connections by default', () => {
+    const env = loadEnv(validEnv);
+    expect(env.HOST).toBe('127.0.0.1');
+    expect(env.DB_POOL_MAX).toBe(10);
+  });
+
+  it('reads the host and the pool size', () => {
+    const env = loadEnv({ ...validEnv, HOST: '0.0.0.0', DB_POOL_MAX: '2' });
+    expect(env.HOST).toBe('0.0.0.0');
+    expect(env.DB_POOL_MAX).toBe(2);
+  });
+});

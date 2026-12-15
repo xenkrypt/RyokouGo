@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   }
   const placesById = new Map(places.map((place) => [place.id, place]));
 
-  const redis = await connectRedis(env.REDIS_URL);
+  const redis = env.REDIS_URL ? await connectRedis(env.REDIS_URL) : null;
   try {
     const provider = new TravelProvider({
       apiKey: env.OPENROUTESERVICE_API_KEY || undefined,

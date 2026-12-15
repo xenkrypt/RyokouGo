@@ -1,0 +1,48 @@
+name: Deploy
+
+# Runs only when started by hand, so nothing deploys by accident.
+on: workflow_dispatch
+
+# Short-lived AWS access through OIDC. No access keys are stored in GitHub.
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w shared
+      - run: npm run build -w frontend
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: aws s3 sync frontend/dist s3://${{ vars.S3_BUCKET }} --delete
+      - run: aws cloudfront create-invalidation --distribution-id ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w shared
+      - run: npm run lambda-build -w backend
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: aws lambda update-function-code --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} --zip-file fileb://backend/lambda-dist/lambda.zip
+      - run: aws lambda wait function-updated --function-name ${{ vars.LAMBDA_FUNCTION_NAME }}

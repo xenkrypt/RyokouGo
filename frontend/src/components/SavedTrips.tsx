@@ -17,16 +17,16 @@ export default function SavedTrips({ entries, busy, onLoad, onRemove }: Props) {
     <section className="space-y-2">
       <h2 className="font-semibold">Saved trips</h2>
       {entries.length === 0 && (
-        <p className="text-sm text-slate-600">No saved trips on this device.</p>
+        <p className="text-sm text-muted">No saved trips on this device.</p>
       )}
       <ul className="space-y-2">
         {entries.map((entry) => (
           <li
             key={entry.id}
-            className="rounded border border-slate-300 bg-white p-2 text-sm"
+            className="rounded border border-line bg-surface p-2 text-sm"
           >
             <p className="font-medium">{entry.name ?? 'Untitled trip'}</p>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted">
               {entry.destinationSlug}, saved{' '}
               {new Date(entry.savedAt).toLocaleDateString()}
             </p>
@@ -36,7 +36,7 @@ export default function SavedTrips({ entries, busy, onLoad, onRemove }: Props) {
                 disabled={busy}
                 aria-label={`Open ${describe(entry)}`}
                 onClick={() => onLoad(entry)}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-100 disabled:opacity-50"
+                className="rounded border border-line px-2 py-0.5 text-xs hover:bg-raised disabled:opacity-50"
               >
                 Open
               </button>
@@ -45,7 +45,7 @@ export default function SavedTrips({ entries, busy, onLoad, onRemove }: Props) {
                 disabled={busy}
                 aria-label={`Remove from list ${describe(entry)}`}
                 onClick={() => onRemove(entry.id)}
-                className="rounded border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-100 disabled:opacity-50"
+                className="rounded border border-line px-2 py-0.5 text-xs hover:bg-raised disabled:opacity-50"
               >
                 Remove from list
               </button>
@@ -53,7 +53,7 @@ export default function SavedTrips({ entries, busy, onLoad, onRemove }: Props) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-muted">
         Removing a trip here only removes it from this list. The server deletes
         saved trips after 90 days.
       </p>

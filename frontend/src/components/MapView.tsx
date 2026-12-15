@@ -57,7 +57,7 @@ function makeMarkerElement(stop: MapStop): {
     width: '28px',
     height: '28px',
     borderRadius: '50%',
-    border: '2px solid white',
+    border: '2px solid #e6ebf5',
     backgroundColor: color,
     color: 'white',
     fontSize: '13px',
@@ -205,7 +205,7 @@ export default function MapView({
       const button = element.firstElementChild as HTMLElement;
       const selected = placeId === selectedPlaceId;
       button.style.transform = selected ? 'scale(1.3)' : '';
-      button.style.boxShadow = selected ? '0 0 0 3px #0f172a' : '';
+      button.style.boxShadow = selected ? '0 0 0 3px #e6ebf5' : '';
       // The wrapper is the one MapLibre stacks, so a selected marker goes on top here.
       element.style.zIndex = selected ? '10' : '';
     }
@@ -230,13 +230,13 @@ export default function MapView({
       {failed && (
         <p
           role="alert"
-          className="absolute top-2 left-2 max-w-xs rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900"
+          className="absolute top-2 left-2 max-w-xs rounded border border-red-800 bg-red-950 p-2 text-sm text-red-200"
         >
           The map could not be loaded. Planning still works without it.
         </p>
       )}
       {days.length > 0 && (
-        <div className="absolute bottom-6 left-2 max-w-xs rounded border border-slate-300 bg-white/95 p-2 text-xs">
+        <div className="absolute bottom-6 left-2 max-w-xs rounded border border-line bg-surface/95 p-2 text-xs">
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
             {days.map((day) => (
               <li key={day} className="flex items-center gap-1">
@@ -248,7 +248,7 @@ export default function MapView({
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-muted">
             Dashed lines join the stops of a day in order. They are not routes.
           </p>
         </div>

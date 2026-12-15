@@ -1,7 +1,14 @@
 import pg from 'pg';
 import { loadEnv } from '../env.js';
 
-export const pool = new pg.Pool({ connectionString: loadEnv().DATABASE_URL });
+const env = loadEnv();
+
+// A connection string with sslmode=require turns on SSL by itself, which is
+// what Neon asks for.
+export const pool = new pg.Pool({
+  connectionString: env.DATABASE_URL,
+  max: env.DB_POOL_MAX,
+});
 
 export async function query<Row extends pg.QueryResultRow>(
   sql: string,

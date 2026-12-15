@@ -34,10 +34,14 @@ export default function DayColumn({
   const { setNodeRef, isOver } = useDroppable({ id: dayContainerId(dayIndex) });
 
   return (
-    <section aria-label={`Day ${day}`} className="w-64 shrink-0">
-      <h2 className="mb-2 flex items-baseline justify-between border-b border-slate-300 pb-1">
+    <section
+      aria-label={`Day ${day}`}
+      className="w-64 shrink-0 animate-fade-up"
+      style={{ animationDelay: `${dayIndex * 80}ms` }}
+    >
+      <h2 className="mb-2 flex items-baseline justify-between border-b border-line pb-1">
         <span className="font-semibold">Day {day}</span>
-        <span className="text-sm text-slate-600">
+        <span className="text-sm text-muted">
           {weekdayName(weekdayOfDay(startWeekday, day))}
         </span>
       </h2>
@@ -47,10 +51,10 @@ export default function DayColumn({
       >
         <ol
           ref={setNodeRef}
-          className={`min-h-28 space-y-2 rounded p-1 ${isOver ? 'bg-blue-50' : ''}`}
+          className={`min-h-28 space-y-2 rounded p-1 ${isOver ? 'bg-blue-950' : ''}`}
         >
           {stops.length === 0 && (
-            <li className="rounded border border-dashed border-slate-300 p-3 text-center text-sm text-slate-600">
+            <li className="rounded border border-dashed border-line p-3 text-center text-sm text-muted">
               No stops. Drop a stop here.
             </li>
           )}

@@ -1,4 +1,4 @@
-.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data solve-demo travel-check dev dev-web start bench load-test
+.PHONY: install build lint test format clean db-up db-down migrate ingest data verify-data solve-demo travel-check dev dev-web start bench load-test lambda-build docker-build
 
 install:
 	npm install
@@ -58,3 +58,12 @@ bench:
 
 load-test:
 	npm run load-test -w backend
+
+# Bundles the backend into backend/lambda-dist/lambda.zip for AWS Lambda.
+lambda-build:
+	npm run build -w shared
+	npm run lambda-build -w backend
+
+# Builds the backend image. The build context is the repo root.
+docker-build:
+	docker build -f backend/Dockerfile -t ryokougo-backend .

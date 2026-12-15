@@ -4,9 +4,11 @@ import {
   getDestinations,
   getPlaces,
   loadItinerary,
+  parsePrompt,
   reoptimize,
   saveItinerary,
   solve,
+  watchSlowRequests,
 } from './api';
 
 // Labelled fake fetch. It answers with the given status and JSON, and never
@@ -251,5 +253,110 @@ describe('error messages', () => {
     await expect(solve(request)).rejects.toThrow(
       'The server answered with status 502.',
     );
+  });
+});
+
+describe('parsePrompt', () => {
+  it('sends the text and reads the constraints and the source', async () => {
+    const fake = fakeFetch({ constraints: { days: 3 }, source: 'regex' });
+
+    const result = await parsePrompt('3 days');
+
+    expect(result).toEqual({ constraints: { days: 3 }, source: 'regex' });
+    expect(fake.mock.calls[0][0]).toBe('http://localhost:3000/parse-prompt');
+    expect(JSON.parse(String(fake.mock.calls[0][1]?.body))).toEqual({
+      text: '3 days',
+    });
+  });
+
+  it('rejects an answer with a value outside the schema', async () => {
+    fakeFetch({ constraints: { days: 99 }, source: 'regex' });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(parsePrompt('x')).rejects.toThrow('does not understand');
+  });
+
+  it('rejects an unknown source', async () => {
+    fakeFetch({ constraints: {}, source: 'magic' });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(parsePrompt('x')).rejects.toThrow('does not understand');
+  });
+});
+
+describe('slow requests', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // A fake fetch that answers after the given time.
+  function slowFetch(milliseconds: number) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) =>
+            setTimeout(
+              () =>
+                resolve(new Response('{"destinations":[]}', { status: 200 })),
+              milliseconds,
+            ),
+          ),
+      ),
+    );
+  }
+
+  it('reports a request that takes more than 3 seconds, and its end', async () => {
+    vi.useFakeTimers();
+    const changes: number[] = [];
+    const stop = watchSlowRequests((change) => changes.push(change));
+    slowFetch(4000);
+
+    const pending = getDestinations();
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(changes).toEqual([]);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(changes).toEqual([1]);
+    await vi.advanceTimersByTimeAsync(1000);
+    await pending;
+    expect(changes).toEqual([1, -1]);
+    stop();
+  });
+
+  it('says nothing about a fast request', async () => {
+    vi.useFakeTimers();
+    const changes: number[] = [];
+    const stop = watchSlowRequests((change) => changes.push(change));
+    slowFetch(500);
+
+    const pending = getDestinations();
+    await vi.advanceTimersByTimeAsync(600);
+    await pending;
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(changes).toEqual([]);
+    stop();
+  });
+
+  it('also ends the slow report when the request fails', async () => {
+    vi.useFakeTimers();
+    const changes: number[] = [];
+    const stop = watchSlowRequests((change) => changes.push(change));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((_resolve, reject) =>
+            setTimeout(() => reject(new TypeError('Failed to fetch')), 4000),
+          ),
+      ),
+    );
+
+    const pending = getDestinations().catch((error: Error) => error.message);
+    await vi.advanceTimersByTimeAsync(4100);
+
+    expect(await pending).toContain('Cannot reach the server');
+    expect(changes).toEqual([1, -1]);
+    stop();
   });
 });

@@ -3,6 +3,8 @@ import {
   categorySchema,
   destinationSchema,
   itinerarySchema,
+  minuteSchema,
+  paceSchema,
   placeSchema,
   tripRequestSchema,
 } from './schemas.js';
@@ -28,6 +30,10 @@ export const saveItineraryRequestSchema = z.object({
 
 export const itineraryIdParamsSchema = z.object({
   id: z.uuid(),
+});
+
+export const parsePromptRequestSchema = z.object({
+  text: z.string().trim().min(1).max(500),
 });
 
 // Responses.
@@ -64,6 +70,28 @@ export const savedItinerarySchema = z.object({
   createdAt: z.string(),
 });
 
+// Form values found in a trip description. Every field is optional because the
+// parser only reports what the text states. The destinations are the ones the
+// data covers, so a new city has to be added here too.
+export const parsedConstraintsSchema = z
+  .object({
+    destinationSlug: z.enum(['tokyo', 'kyoto']),
+    days: z.number().int().min(1).max(5),
+    interests: z.array(categorySchema).min(1),
+    pace: paceSchema,
+    budgetPerDayJpy: z.number().int().min(0),
+    startMinute: minuteSchema,
+    endMinute: minuteSchema,
+  })
+  .partial();
+
+export const parseSourceSchema = z.enum(['gemini', 'groq', 'regex']);
+
+export const parsePromptResponseSchema = z.object({
+  constraints: parsedConstraintsSchema,
+  source: parseSourceSchema,
+});
+
 export const errorResponseSchema = z.object({
   error: z.object({
     code: z.string(),
@@ -85,4 +113,8 @@ export type PlacesResponse = z.infer<typeof placesResponseSchema>;
 export type SolveResponse = z.infer<typeof solveResponseSchema>;
 export type SaveItineraryResponse = z.infer<typeof saveItineraryResponseSchema>;
 export type SavedItinerary = z.infer<typeof savedItinerarySchema>;
+export type ParsePromptRequest = z.infer<typeof parsePromptRequestSchema>;
+export type ParsedConstraints = z.infer<typeof parsedConstraintsSchema>;
+export type ParseSource = z.infer<typeof parseSourceSchema>;
+export type ParsePromptResponse = z.infer<typeof parsePromptResponseSchema>;
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;

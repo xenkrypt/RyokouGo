@@ -1,6 +1,7 @@
 import type {
   DestinationSummary,
   Itinerary,
+  ParsePromptResponse,
   Place,
   SavedItinerary,
   TripRequest,
@@ -23,6 +24,8 @@ export type Deps = {
   saveItinerary: (record: NewItinerary) => Promise<string>;
   loadItinerary: (id: string) => Promise<SavedItinerary | null>;
   getTravelTimes: (places: Place[]) => Promise<TravelTimes>;
+  // Turns a sentence into suggested form values. It never plans anything.
+  parsePrompt: (text: string) => Promise<ParsePromptResponse>;
   // A dependency so a test can make it return a broken plan.
   solve: (
     request: TripRequest,

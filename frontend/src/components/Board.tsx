@@ -95,7 +95,7 @@ export default function Board({
       {board.stale && (
         <p
           role="status"
-          className="mb-3 rounded border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+          className="mb-3 animate-slide-down rounded border border-amber-700 bg-amber-950 px-3 py-2 text-sm text-amber-100"
         >
           Changes not applied yet. Times are out of date until you re-optimize.
         </p>
@@ -124,7 +124,7 @@ export default function Board({
         </div>
       </DndContext>
 
-      <p className="mt-2 text-sm text-slate-700">
+      <p className="mt-2 text-sm text-ink">
         Stops per day: {stopsPerDay}. Total travel: {board.totalTravelMinutes}{' '}
         min{board.stale ? ' (out of date)' : ''}. Travel times:{' '}
         {board.travelSource
