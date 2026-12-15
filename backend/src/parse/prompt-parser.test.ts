@@ -226,10 +226,24 @@ describe('logging', () => {
     await parse('my private plans for Kyoto');
 
     expect(log).toEqual([
-      { textLength: 26, provider: 'gemini', ok: false },
+      { textLength: 26, provider: 'gemini', ok: false, note: 'down' },
       { textLength: 26, provider: 'regex', ok: true },
     ]);
     expect(JSON.stringify(log)).not.toContain('private');
+  });
+
+  it('says when an answer had nothing usable in it', async () => {
+    const gemini = fakeProvider('gemini', answers({ days: 99 }));
+    const { parse, log } = makeParser([gemini]);
+
+    await parse('99 days');
+
+    expect(log[0]).toEqual({
+      textLength: 7,
+      provider: 'gemini',
+      ok: false,
+      note: 'no usable fields in the answer',
+    });
   });
 
   it('notes when the cap stopped the providers', async () => {

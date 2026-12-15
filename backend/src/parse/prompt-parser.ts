@@ -6,11 +6,14 @@ import { parseWithRegex } from './regex-parser.js';
 export type PromptParser = (text: string) => Promise<ParsePromptResponse>;
 
 // What is logged about a request. Never the text itself, and never a key.
+// The note says why a provider failed. It comes from our own provider code or
+// from fetch (for example "Gemini answered with status 503"), so it holds
+// neither the text nor a key.
 export type ParseLogEntry = {
   textLength: number;
   provider: LlmProvider['name'] | 'regex';
   ok: boolean;
-  note?: 'daily cap reached';
+  note?: string;
 };
 
 type Options = {
@@ -47,19 +50,25 @@ function createDailyCounter(now: () => Date) {
   };
 }
 
+type Answer = { constraints: ParsedConstraints | null; problem?: string };
+
 // A provider fails when it throws, runs out of time, or its answer holds
-// nothing that passes the checks. Returns null for all of those.
+// nothing that passes the checks. The problem says which of these it was.
 async function askProvider(
   provider: LlmProvider,
   text: string,
   timeoutMs: number,
-): Promise<ParsedConstraints | null> {
+): Promise<Answer> {
   try {
     const raw = await provider.complete(text, AbortSignal.timeout(timeoutMs));
     const constraints = cleanModelOutput(raw);
-    return Object.keys(constraints).length > 0 ? constraints : null;
-  } catch {
-    return null;
+    if (Object.keys(constraints).length === 0) {
+      return { constraints: null, problem: 'no usable fields in the answer' };
+    }
+    return { constraints };
+  } catch (error) {
+    const problem = error instanceof Error ? error.message : 'unknown error';
+    return { constraints: null, problem };
   }
 }
 
@@ -82,13 +91,16 @@ export function createPromptParser(options: Options): PromptParser {
       }
       counter.add();
 
-      const constraints = await askProvider(provider, text, timeoutMs);
+      const answer = await askProvider(provider, text, timeoutMs);
       options.log({
         textLength,
         provider: provider.name,
-        ok: constraints !== null,
+        ok: answer.constraints !== null,
+        note: answer.problem,
       });
-      if (constraints) return { constraints, source: provider.name };
+      if (answer.constraints) {
+        return { constraints: answer.constraints, source: provider.name };
+      }
     }
 
     const constraints = parseWithRegex(text);
